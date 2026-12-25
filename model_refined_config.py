@@ -9,7 +9,7 @@ class GPTConfig:
     n_layer: int = 6
     n_head: int = 8
     n_embd: int = 256
-    dropout: float = 0.1
+    dropout: float = 0.0
     # 아래는 Problem 3에서 추가한 옵션. 기본값으로 두면 baseline과 같다.
     norm: str = "pre"              # "post" / "pre"
     pos_encoding: str = "learned"   # "learned" / "rope"
