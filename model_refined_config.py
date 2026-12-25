@@ -10,3 +10,9 @@ class GPTConfig:
     n_head: int = 8
     n_embd: int = 256
     dropout: float = 0.1
+    # Refinement switches. The defaults reproduce the Problem 2 baseline.
+    norm: str = "post"              # "post" (Add & Norm, baseline) or "pre" (Pre-LN + final LayerNorm)
+    pos_encoding: str = "learned"   # "learned" absolute embeddings or "rope" (rotary)
+    mlp: str = "gelu"               # "gelu" (2-layer MLP) or "swiglu" (gated, 3 matrices)
+    mlp_hidden: int = 682           # SwiGLU hidden size; 2/3 * 4 * n_embd keeps the parameter count
+    rope_base: float = 10000.0
