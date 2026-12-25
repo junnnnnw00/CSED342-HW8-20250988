@@ -45,8 +45,7 @@ class CausalSelfAttention(nn.Module):
             persistent=False,
         )
         if self.use_rope:
-            # Rotary position embedding (Su et al., 2021): rotate each pair of
-            # Query/Key features by an angle proportional to the position.
+            # RoPE: q, k의 두 차원씩 묶어서 위치에 비례하는 각도만큼 회전
             inv_freq = 1.0 / (config.rope_base ** (torch.arange(0, self.head_dim, 2).float() / self.head_dim))
             angles = torch.outer(torch.arange(config.block_size).float(), inv_freq)  # (T, head_dim/2)
             self.register_buffer("rope_cos", angles.cos()[None, None], persistent=False)
@@ -89,7 +88,7 @@ class MLP(nn.Module):
 
 
 class SwiGLU(nn.Module):
-    """Gated FeedForward (Shazeer, 2020): W2(SiLU(W1 x) * W3 x)."""
+    """SwiGLU FFN: proj(silu(gate(x)) * fc(x))"""
 
     def __init__(self, config):
         super().__init__()
@@ -113,7 +112,7 @@ class Block(nn.Module):
         self.pre_norm = config.norm == "pre"
 
     def forward(self, x):
-        """Transformer block: Post-LN (baseline) or Pre-LN (GPT-2 style)."""
+        """norm="post"면 baseline과 같고, "pre"면 GPT-2처럼 LN을 먼저 한다."""
         if self.pre_norm:
             x = x + self.attn(self.ln_1(x))
             return x + self.mlp(self.ln_2(x))
@@ -126,11 +125,11 @@ class GPT(nn.Module):
         super().__init__()
         self.config = config
         self.wte = nn.Embedding(config.vocab_size, config.n_embd)
-        # RoPE encodes positions inside attention, so it needs no position table.
+        # rope를 쓰면 위치 임베딩 테이블은 필요 없음
         self.wpe = nn.Embedding(config.block_size, config.n_embd) if config.pos_encoding == "learned" else None
         self.drop = nn.Dropout(config.dropout)
         self.blocks = nn.ModuleList([Block(config) for _ in range(config.n_layer)])
-        # Pre-LN leaves the residual stream unnormalised, so add a final LayerNorm.
+        # pre-LN은 마지막 출력이 정규화가 안 돼 있어서 LN을 하나 더 둠
         self.ln_f = nn.LayerNorm(config.n_embd, eps=1e-5) if config.norm == "pre" else nn.Identity()
         # Unembedding: map each embedding to scores for the vocabulary.
         self.lm_head = nn.Linear(config.n_embd, config.vocab_size, bias=False)

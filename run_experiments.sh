@@ -1,9 +1,9 @@
 #!/bin/bash
-# Problem 3 experiment ladder: each step adds one change on top of the previous one.
-# Usage: bash run_experiments.sh   (run from the repository root after Problem 2)
+# Problem 3 실험들. 앞 실험 설정에 하나씩 더해가면서 돌린다.
+# 사용법: 저장소 루트에서 bash run_experiments.sh
 set -e
 PY=${PY:-python}
-run() {  # name, commit message, train-config, then KEY=VALUE overrides for model_refined_config.py defaults
+run() {  # 이름, 커밋 메시지, 학습 config, model_refined_config.py에서 바꿀 값들
   name=$1; msg=$2; cfg=$3; shift 3
   for kv in "$@"; do
     key=${kv%%=*}; val=${kv#*=}
