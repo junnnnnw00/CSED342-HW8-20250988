@@ -22,6 +22,28 @@ Complete this table after training the baseline model (Problem 2). Include the s
 
 **Best checkpoint:** [best.pt](runs/baseline/best.pt)
 
+### 실행한 명령어
+
+환경: Apple M1 (MPS), Python 3.12, PyTorch 2.x (`conda create -n hw8 python=3.12`, `pip install -r requirements.txt`)
+
+```bash
+# Problem 2
+python -m unittest discover -s tests -v          # 8 tests OK
+python train.py --out runs/baseline --device auto
+python evaluate.py --checkpoint runs/baseline/best.pt --split val
+python evaluate.py --checkpoint runs/baseline/best.pt --split test
+python sample.py --checkpoint runs/baseline/best.pt --prompt "Once upon a time"
+
+# Problem 3 (E1~E6을 순서대로 학습, 실험마다 커밋)
+bash run_experiments.sh
+# 최종 모델 E5: 현재 model_refined_config.py 설정 + configs/refined_lr1e-3.json
+python train.py --module model_refined --config configs/refined_lr1e-3.json --out runs/e5_swiglu --device auto
+python evaluate.py --module model_refined --checkpoint runs/e5_swiglu/best.pt --split val
+python evaluate.py --module model_refined --checkpoint runs/e5_swiglu/best.pt --split test
+```
+
+최종 refined 모델(E5): validation PPL 5.0073, test PPL 4.9538, 4,859,392 parameters ([best.pt](runs/e5_swiglu/best.pt))
+
 ### PPL (Perplexity)
 
 Perplexity (PPL) is a common evaluation metric for language models, including LLMs. At each position, the model predicts a probability distribution over the next token. We use the probability of the actual next token to evaluate the prediction. A token may represent a byte or a sequence of bytes under the provided BPE tokenizer.
@@ -133,8 +155,13 @@ Keep the optional model within 5M parameters and use the same dataset and evalua
 
 | Method / change (optional) | Validation PPL ↓ | Parameters |
 | :--- | ---: | ---: |
-| Baseline (Problem 2) | [TODO] | [TODO] |
-| Your experiment | [TODO] | [TODO] |
+| Baseline (Problem 2) | 8.1726 | 4,902,400 |
+| E1: Pre-LN + final LayerNorm (norm=pre) | 6.8652 | 4,902,912 |
+| E2: E1 + dropout 0 (dropout 0.1 → 0) | 6.1280 | 4,902,912 |
+| E3: E2 + peak LR 1e-3 (LR 3e-4 → 1e-3) | 5.2885 | 4,902,912 |
+| E4: E3 + RoPE (learned pos. emb. → rotary) | 5.0964 | 4,870,144 |
+| E5: E4 + SwiGLU (GELU MLP → SwiGLU (hidden 682)) | 5.0073 | 4,859,392 |
+| E6: E5 + peak LR 2e-3 (LR 1e-3 → 2e-3) | 5.0331 | 4,859,392 |
 
 Add rows as needed if you attempt this problem; otherwise, you may omit this table. Make a separate, meaningful commit for each improvement or experiment, and push your changes to GitHub as you work.
 
