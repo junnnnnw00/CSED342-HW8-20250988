@@ -13,6 +13,6 @@ class GPTConfig:
     # 아래는 Problem 3에서 추가한 옵션. 기본값으로 두면 baseline과 같다.
     norm: str = "pre"              # "post" / "pre"
     pos_encoding: str = "rope"   # "learned" / "rope"
-    mlp: str = "gelu"               # "gelu" / "swiglu"
+    mlp: str = "swiglu"               # "gelu" / "swiglu"
     mlp_hidden: int = 682           # 4*256*2/3, 파라미터 수를 비슷하게 맞춤
     rope_base: float = 10000.0
